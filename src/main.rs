@@ -731,6 +731,7 @@ fn run() -> i32 {
         run_ui(
             &binding.expect("связка окна создана только в UI-режиме"),
             &process_stop,
+            launch.minimized,
         )
     }
 }
@@ -807,7 +808,9 @@ fn run_headless(url: &str, process_stop: &Arc<AtomicBool>) -> i32 {
 }
 
 /// Режим окна по умолчанию: окно в «Остановлено», тракт — по «Играть».
-fn run_ui(binding: &SharedUiBinding, process_stop: &Arc<AtomicBool>) -> i32 {
+/// `minimized` (change add-minimized-tray-launch): после показа окно
+/// скрывается в трей и сессия стартует автоматически — при живом трее.
+fn run_ui(binding: &SharedUiBinding, process_stop: &Arc<AtomicBool>, minimized: bool) -> i32 {
     // Жив ли трей (design D5): закрывает ли окно «в трей» или завершает
     // процесс. Взводится созданием tray-компонента; без трея закрытие
     // окна — полный выход, как прежде.
@@ -1254,6 +1257,29 @@ fn run_ui(binding: &SharedUiBinding, process_stop: &Arc<AtomicBool>) -> i32 {
         });
     }
 
+    // Свёрнутый старт (change add-minimized-tray-launch, design D2/D3):
+    // окно скрывается в трей и сессия стартует автоматически тем же
+    // command_play, что и кнопка «Играть». Hide — до window.show() ниже
+    // (показ явный, until_quit не показывает окно за нас): окно вообще
+    // не появляется на экран, вместо «мигания». Автозапуск — в цикл
+    // событий (Slint: окно трогает только поток цикла). Без живого трея
+    // hide пропускается (спека system-tray «Деградация»: окно не уходит
+    // «в никуда»), автозапуск выполняется в любом случае.
+    let hide_on_start = minimized && tray.is_some();
+    if minimized {
+        say("свёрнутый старт: автозапуск");
+        // Связка клонируется в замыкание: invoke_from_event_loop
+        // требует 'static (паттерн spawn_ui_command).
+        let binding = binding.clone();
+        let weak = window.as_weak();
+        if let Err(e) = slint::invoke_from_event_loop(move || {
+            let Some(window) = weak.upgrade() else { return };
+            command_play(&binding, &window);
+        }) {
+            say(&format!("свёрнутый старт: автозапуск не доставлен: {e}"));
+        }
+    }
+
     // Close-to-tray (design D5): закрытие окна при живом трее лишь
     // скрывает окно — процесс и воспроизведение живут, полный выход
     // идёт через quit_event_loop («Выход» из трея, сигнал, MPRIS Quit)
@@ -1277,8 +1303,9 @@ fn run_ui(binding: &SharedUiBinding, process_stop: &Arc<AtomicBool>) -> i32 {
     // окна (в том числе в close-to-tray) цикл не завершает — семантика
     // run_event_loop_until_quit (slint: set_event_loop_quit_on_last_
     // window_closed(false)). Показ окна явный: until_quit не делает
-    // этого за нас, в отличие от window.run().
-    if let Err(e) = window.show() {
+    // этого за нас, в отличие от window.run(). Свёрнутый старт окно не
+    // показывает вовсе (спека system-tray «Запуск свёрнутым в трей»).
+    if !hide_on_start && let Err(e) = window.show() {
         say(&format!("не удалось показать окно: {e}"));
         return EXIT_FAILURE;
     }

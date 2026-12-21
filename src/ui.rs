@@ -286,6 +286,10 @@ pub struct Launch {
     /// утилитный запуск без окна и воспроизведения (design D5
     /// cover-cache-cleanup).
     pub clear_cache: bool,
+    /// Окно сразу скрыто в трей и сессия стартует автоматически
+    /// (флаг `--minimized`, design add-minimized-tray-launch): URL —
+    /// как при обычном запуске, флаг про станции ничего не знает.
+    pub minimized: bool,
     /// Адрес потока (по умолчанию — станция).
     pub url: String,
 }
@@ -365,6 +369,7 @@ pub fn cycle_station(current: i32, dir: i32, len: usize) -> i32 {
 pub fn parse_args(args: impl IntoIterator<Item = std::ffi::OsString>) -> Result<Launch, String> {
     let mut headless = false;
     let mut clear_cache = false;
+    let mut minimized = false;
     let mut url = None;
     for arg in args {
         let text = arg.to_string_lossy();
@@ -378,6 +383,11 @@ pub fn parse_args(args: impl IntoIterator<Item = std::ffi::OsString>) -> Result<
                 return Err("флаг --clear-cache указан дважды".into());
             }
             clear_cache = true;
+        } else if text == "--minimized" {
+            if minimized {
+                return Err("флаг --minimized указан дважды".into());
+            }
+            minimized = true;
         } else if text.starts_with('-') && text.len() > 1 {
             return Err(format!("неизвестный флаг: {text}"));
         } else if url.is_none() {
@@ -389,14 +399,21 @@ pub fn parse_args(args: impl IntoIterator<Item = std::ffi::OsString>) -> Result<
     // `--clear-cache` — самостоятельный утилитный запуск (design D5
     // cover-cache-cleanup): сочетание молча игнорировало бы часть
     // аргументов — отклоняется целиком, кеш не трогается.
-    if clear_cache && (headless || url.is_some()) {
+    if clear_cache && (headless || minimized || url.is_some()) {
         return Err("флаг --clear-cache не сочетается с другими аргументами".into());
+    }
+    // `--minimized` — свёрнутый старт UI-окна (design
+    // add-minimized-tray-launch): headless — другой режим запуска
+    // (окна нет вовсе), сочетание отклоняется до открытия окна.
+    if minimized && headless {
+        return Err("флаг --minimized не сочетается с --headless".into());
     }
     let url = url.unwrap_or_else(|| DEFAULT_STREAM_URL.to_owned());
     validate_url(&url)?;
     Ok(Launch {
         headless,
         clear_cache,
+        minimized,
         url,
     })
 }
@@ -882,6 +899,52 @@ mod tests {
             let err = parse_args(args(&parts)).expect_err("сочетание отклонено");
             assert!(err.contains("--clear-cache"), "{parts:?}: {err}");
         }
+    }
+
+    /// `--minimized` (change add-minimized-tray-launch): свёрнутый старт
+    /// UI-окна — флаг один проходит (с URL и без, в любой позиции),
+    /// повтор и сочетание с `--headless` отклоняются; `--clear-cache`
+    /// отклоняет любое сочетание и с этим флагом.
+    #[test]
+    fn minimized_flag_parses_and_conflicts() {
+        use std::ffi::OsString;
+
+        let args = |parts: &[&str]| parts.iter().map(OsString::from).collect::<Vec<_>>();
+
+        // Обычный запуск флага не несёт.
+        let plain = parse_args(args(&[])).expect("без флагов — обычный запуск");
+        assert!(!plain.minimized);
+
+        // Флаг один — дефолтный URL.
+        let launch = parse_args(args(&["--minimized"])).expect("флаг один валиден");
+        assert!(launch.minimized);
+        assert!(!launch.headless);
+        assert_eq!(launch.url, DEFAULT_STREAM_URL);
+
+        // До и после URL — как --headless.
+        for parts in [
+            vec!["--minimized", "http://example.com/stream"],
+            vec!["http://example.com/stream", "--minimized"],
+        ] {
+            let launch = parse_args(args(&parts)).expect("комбинация валидна");
+            assert!(launch.minimized, "{parts:?}");
+            assert_eq!(launch.url, "http://example.com/stream");
+        }
+
+        // Повтор и конфликт с --headless — ошибки с понятным сообщением.
+        for parts in [
+            vec!["--minimized", "--minimized"],
+            vec!["--minimized", "--headless"],
+            vec!["--headless", "--minimized"],
+        ] {
+            let err = parse_args(args(&parts)).expect_err("сочетание отклонено");
+            assert!(err.contains("--minimized"), "{parts:?}: {err}");
+        }
+
+        // --clear-cache и этот флаг тоже не сочетается.
+        let err = parse_args(args(&["--clear-cache", "--minimized"]))
+            .expect_err("сочетание отклонено");
+        assert!(err.contains("--clear-cache"), "{err}");
     }
 
     /// Валидация URL запуска (design D5 harden-network-resilience):
