@@ -47,7 +47,7 @@
         <li>Rust · edition 2024</li>
         <li>Apache-2.0</li>
         <li>Linux · Windows</li>
-        <li class="pill-link"><a href="https://github.com/kolokolovg/sevfm-rs/releases">v0.1.10 · релизы</a></li>
+        <li class="pill-link"><a href="https://github.com/kolokolovg/sevfm-rs/releases">v0.1.11 · релизы</a></li>
       </ul>
       <p class="hero-note">Плеер ведёт оба эфира сервера в одном окне:
         переключение — один клик. Всё, что звучит, — рядом с музыкой:
@@ -56,7 +56,7 @@
         соединение восстанавливается само, и музыка догоняет эфир.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/kolokolovg/sevfm-rs/releases/latest">
-          Скачать v0.1.10</a>
+          Скачать v0.1.11</a>
         <a class="btn btn-ghost" href="https://github.com/kolokolovg/sevfm-rs">
           Исходники на GitHub</a>
       </div>
@@ -90,7 +90,7 @@
              loading="lazy">
         <span class="shot-cap">Один плеер на оба эфира — и тексты песен каждого</span>
       </div>
-      <figcaption>Живые окна v0.1.10: два эфира — у каждого своя подсветка,
+      <figcaption>Живые окна v0.1.11: два эфира — у каждого своя подсветка,
         свои обложки и свои тексты песен</figcaption>
     </figure>
   </div>
@@ -160,6 +160,15 @@
           На Linux — интеграция с аплетом плееров KDE/GNOME по MPRIS: статус,
           трек, play/pause, переключение эфиров по кольцу; без обложки аплет
           показывает герб приложения.</p>
+      </article>
+      <article class="card">
+        <h3>Свёрнутый запуск</h3>
+        <p>Флаг <code>--minimized</code> стартует плеер сразу в трее:
+          окно не появляется, значок на месте, эфир играет сам — с URL
+          запуска или станции по умолчанию. Клик по значку во время игры
+          показывает окно с актуальным статусом и треком. Без среды трея
+          (нет D-Bus-сессии или SNI-хоста) окно открывается видимым,
+          автозапуск всё равно работает.</p>
       </article>
       <article class="card">
         <h3>Легковесность</h3>
@@ -258,7 +267,7 @@
         <div><h3>CI и автоматические релизы</h3>
           <p>Формат, линты и тесты на каждый пуш; релизы тегом <code>v*</code>:
             deb для Linux и exe в zip для Windows —
-            <a href="https://github.com/kolokolovg/sevfm-rs/releases">v0.1.0–v0.1.10</a>.</p></div>
+            <a href="https://github.com/kolokolovg/sevfm-rs/releases">v0.1.0–v0.1.11</a>.</p></div>
       </li>
       <li class="tl-item done">
         <span class="tl-badge" aria-hidden="true">✓</span>
@@ -284,6 +293,14 @@
             аплета; герб-заглушка в MPRIS, подсветка фона цветом
             активного эфира.</p></div>
       </li>
+      <li class="tl-item done">
+        <span class="tl-badge" aria-hidden="true">✓</span>
+        <div><h3>Свёрнутый запуск в трей</h3>
+          <p>Флаг <code>--minimized</code>: окно скрыто в трее с самого
+            старта, воспроизведение идёт автоматически; деградация в
+            видимое окно без среды трея. Плюс закрыты три advisory
+            serde_json (RUSTSEC-2026-0649/0650/0659).</p></div>
+      </li>
     </ul>
     <p class="section-lead">Поведение зафиксировано спецификациями в
       <a href="https://github.com/kolokolovg/sevfm-rs/tree/main/openspec">openspec</a>.</p>
@@ -296,9 +313,9 @@
     <h2>Установка и сборка</h2>
     <p class="section-lead">Готовые пакеты — на
       <a href="https://github.com/kolokolovg/sevfm-rs/releases">странице релизов</a>:
-      <code>sevfm_0.1.10_amd64.deb</code> для Linux (собран на Ubuntu&nbsp;24.04,
+      <code>sevfm_0.1.11_amd64.deb</code> для Linux (собран на Ubuntu&nbsp;24.04,
       нужен glibc&nbsp;≥&nbsp;2.39; ярлык и герб появляются в меню приложений)
-      и <code>sevfm-0.1.10-windows-x64.zip</code> с <code>sevfm.exe</code>
+      и <code>sevfm-0.1.11-windows-x64.zip</code> с <code>sevfm.exe</code>
       для Windows. Релизы выпускаются автоматически тегом <code>v*</code>.</p>
     <p class="section-lead">Или соберите из исходников:</p>
     <div class="build-grid">
@@ -313,7 +330,8 @@ cargo build --release</code></pre>
         <h3>Запуск</h3>
 <pre><code>cargo run --release                    # станция по умолчанию (sevfm.ru)
 cargo run --release -- &lt;URL-стрима&gt;    # произвольный живой MP3-поток
-cargo run --release -- --headless     # тракт без окна</code></pre>
+cargo run --release -- --headless     # тракт без окна
+cargo run --release -- --minimized    # сразу в трей, играет сам</code></pre>
       </div>
     </div>
     <p class="section-lead">Живые тесты (требуют сеть; SIGINT-тест — ещё и
@@ -350,7 +368,7 @@ cargo test --test sigint_live -- --ignored</code></pre>
 
 <footer class="site-footer">
   <div class="container footer-row">
-    <p><span class="brand-note" aria-hidden="true">♪</span> sevfm v0.1.10 ·
+    <p><span class="brand-note" aria-hidden="true">♪</span> sevfm v0.1.11 ·
       порт <abbr title="оригинальная версия плеера на Java">Java-версии</abbr> ·
       автор — Gleb Kolokolov</p>
     <p class="footer-links">
