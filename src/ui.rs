@@ -942,8 +942,8 @@ mod tests {
         }
 
         // --clear-cache и этот флаг тоже не сочетается.
-        let err = parse_args(args(&["--clear-cache", "--minimized"]))
-            .expect_err("сочетание отклонено");
+        let err =
+            parse_args(args(&["--clear-cache", "--minimized"])).expect_err("сочетание отклонено");
         assert!(err.contains("--clear-cache"), "{err}");
     }
 
