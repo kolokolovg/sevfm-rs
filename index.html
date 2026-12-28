@@ -47,7 +47,7 @@
         <li>Rust · edition 2024</li>
         <li>Apache-2.0</li>
         <li>Linux · Windows</li>
-        <li class="pill-link"><a href="https://github.com/kolokolovg/sevfm-rs/releases">v0.1.11 · релизы</a></li>
+        <li class="pill-link"><a href="https://github.com/kolokolovg/sevfm-rs/releases">v0.1.12 · релизы</a></li>
       </ul>
       <p class="hero-note">Плеер ведёт оба эфира сервера в одном окне:
         переключение — один клик. Всё, что звучит, — рядом с музыкой:
@@ -56,7 +56,7 @@
         соединение восстанавливается само, и музыка догоняет эфир.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/kolokolovg/sevfm-rs/releases/latest">
-          Скачать v0.1.11</a>
+          Скачать v0.1.12</a>
         <a class="btn btn-ghost" href="https://github.com/kolokolovg/sevfm-rs">
           Исходники на GitHub</a>
       </div>
@@ -90,7 +90,7 @@
              loading="lazy">
         <span class="shot-cap">Один плеер на оба эфира — и тексты песен каждого</span>
       </div>
-      <figcaption>Живые окна v0.1.11: два эфира — у каждого своя подсветка,
+      <figcaption>Живые окна v0.1.12: два эфира — у каждого своя подсветка,
         свои обложки и свои тексты песен</figcaption>
     </figure>
   </div>
@@ -267,7 +267,7 @@
         <div><h3>CI и автоматические релизы</h3>
           <p>Формат, линты и тесты на каждый пуш; релизы тегом <code>v*</code>:
             deb для Linux и exe в zip для Windows —
-            <a href="https://github.com/kolokolovg/sevfm-rs/releases">v0.1.0–v0.1.11</a>.</p></div>
+            <a href="https://github.com/kolokolovg/sevfm-rs/releases">v0.1.0–v0.1.12</a>.</p></div>
       </li>
       <li class="tl-item done">
         <span class="tl-badge" aria-hidden="true">✓</span>
@@ -301,6 +301,18 @@
             видимое окно без среды трея. Плюс закрыты три advisory
             serde_json (RUSTSEC-2026-0649/0650/0659).</p></div>
       </li>
+      <li class="tl-item done">
+        <span class="tl-badge" aria-hidden="true">✓</span>
+        <div><h3>Безопасность D-Bus-стека</h3>
+          <p>Закрыт RUSTSEC-2026-0724 (medium 5.5): сообщение с неизвестным
+            полем заголовка D-Bus отрезало плеер от шины — MPRIS-сервис
+            переставал отвечать, и любой локальный пользователь на системной
+            шине мог заглушить работающий плеер одним таким сообщением.
+            Неизвестные поля заголовка игнорируются по спеке D-Bus. Обновлены
+            обе ветки zbus в дереве: 5.19.0 → 5.19.1 (slint/ksni) и
+            6.5.0 → 6.9.0 (mpris-server); <code>cargo audit</code> и
+            <code>cargo deny check</code> снова зелёные.</p></div>
+      </li>
     </ul>
     <p class="section-lead">Поведение зафиксировано спецификациями в
       <a href="https://github.com/kolokolovg/sevfm-rs/tree/main/openspec">openspec</a>.</p>
@@ -313,9 +325,9 @@
     <h2>Установка и сборка</h2>
     <p class="section-lead">Готовые пакеты — на
       <a href="https://github.com/kolokolovg/sevfm-rs/releases">странице релизов</a>:
-      <code>sevfm_0.1.11_amd64.deb</code> для Linux (собран на Ubuntu&nbsp;24.04,
+      <code>sevfm_0.1.12_amd64.deb</code> для Linux (собран на Ubuntu&nbsp;24.04,
       нужен glibc&nbsp;≥&nbsp;2.39; ярлык и герб появляются в меню приложений)
-      и <code>sevfm-0.1.11-windows-x64.zip</code> с <code>sevfm.exe</code>
+      и <code>sevfm-0.1.12-windows-x64.zip</code> с <code>sevfm.exe</code>
       для Windows. Релизы выпускаются автоматически тегом <code>v*</code>.</p>
     <p class="section-lead">Или соберите из исходников:</p>
     <div class="build-grid">
@@ -368,7 +380,7 @@ cargo test --test sigint_live -- --ignored</code></pre>
 
 <footer class="site-footer">
   <div class="container footer-row">
-    <p><span class="brand-note" aria-hidden="true">♪</span> sevfm v0.1.11 ·
+    <p><span class="brand-note" aria-hidden="true">♪</span> sevfm v0.1.12 ·
       порт <abbr title="оригинальная версия плеера на Java">Java-версии</abbr> ·
       автор — Gleb Kolokolov</p>
     <p class="footer-links">
